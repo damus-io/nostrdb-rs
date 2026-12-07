@@ -6,9 +6,9 @@ use std::ptr;
 use crate::bindings::ndb_search;
 use crate::config::{IngestFilterCtx, SubCallbackCtx};
 use crate::{
-    bindings, Blocks, Config, Error, Filter, IngestMetadata, Note, NoteKey, NoteMetadata,
-    ProfileKey, ProfileRecord, QueryResult, Result, Subscription, SubscriptionState,
-    SubscriptionStream, Transaction,
+    bindings, Blocks, Config, Error, Filter, IdPrefix, IngestMetadata, Note, NoteIdPrefixIter,
+    NoteKey, NoteMetadata, ProfileKey, ProfilePubkeyPrefixIter, ProfileRecord, QueryResult, Result,
+    Subscription, SubscriptionState, SubscriptionStream, Transaction,
 };
 
 /// A raw `sub_cb_ctx` the caller installed by hand. Wrapped so the chaining
@@ -903,6 +903,33 @@ impl Ndb {
         }
 
         Ok(ProfileKey::new(res))
+    }
+
+    /// Every stored note whose id starts with `prefix`, in id order.
+    ///
+    /// Ids can be ground to share a prefix, so a short one may name several
+    /// notes; stop where you need to, e.g. `.take(2)` to tell one match from
+    /// an ambiguous prefix. Each match borrows its id from the index and
+    /// carries the [`NoteKey`] to pass to [`Ndb::get_note_by_key`]. An empty
+    /// iterator means nothing stored matches.
+    pub fn get_notekeys_by_id_prefix<'txn>(
+        &self,
+        txn: &'txn Transaction,
+        prefix: &IdPrefix,
+    ) -> NoteIdPrefixIter<'txn> {
+        NoteIdPrefixIter::new(txn, prefix)
+    }
+
+    /// Every pubkey with a stored profile that starts with `prefix`, in
+    /// pubkey order, each once with the [`ProfileKey`] of its newest profile
+    /// (the one [`Ndb::get_profilekey_by_pubkey`] returns). Pubkeys without a
+    /// stored kind-0 are not in this index.
+    pub fn get_profilekeys_by_pubkey_prefix<'txn>(
+        &self,
+        txn: &'txn Transaction,
+        prefix: &IdPrefix,
+    ) -> ProfilePubkeyPrefixIter<'txn> {
+        ProfilePubkeyPrefixIter::new(txn, prefix)
     }
 
     pub fn get_blocks_by_key<'a>(

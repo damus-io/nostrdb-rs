@@ -19,6 +19,7 @@ mod future;
 mod config;
 mod error;
 mod filter;
+mod id_prefix;
 mod ingest;
 mod metadata;
 mod ndb;
@@ -39,6 +40,9 @@ pub use error::{Error, FilterError};
 pub use filter::{Filter, FilterBuilder, FilterElement, FilterField, MutFilterField, SendFilter};
 pub(crate) use future::SubscriptionState;
 pub use future::SubscriptionStream;
+pub use id_prefix::{
+    IdPrefix, NoteIdMatch, NoteIdPrefixIter, ProfilePubkeyMatch, ProfilePubkeyPrefixIter,
+};
 pub use ingest::IngestMetadata;
 pub use metadata::{
     Counts, CountsEntry, NoteMetadata, NoteMetadataBuf, NoteMetadataBuilder, NoteMetadataEntry,
