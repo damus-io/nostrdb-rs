@@ -4108,6 +4108,91 @@ fn bindgen_test_layout_ndb_search() {
     );
 }
 #[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct ndb_id_prefix_iter {
+    pub id: *const ::std::os::raw::c_uchar,
+    pub key: u64,
+    pub prefix: [::std::os::raw::c_uchar; 32usize],
+    pub nibbles: ::std::os::raw::c_int,
+    pub at_end: ::std::os::raw::c_int,
+    pub cursor: *mut ::std::os::raw::c_void,
+}
+#[test]
+fn bindgen_test_layout_ndb_id_prefix_iter() {
+    const UNINIT: ::std::mem::MaybeUninit<ndb_id_prefix_iter> = ::std::mem::MaybeUninit::uninit();
+    let ptr = UNINIT.as_ptr();
+    assert_eq!(
+        ::std::mem::size_of::<ndb_id_prefix_iter>(),
+        64usize,
+        concat!("Size of: ", stringify!(ndb_id_prefix_iter))
+    );
+    assert_eq!(
+        ::std::mem::align_of::<ndb_id_prefix_iter>(),
+        8usize,
+        concat!("Alignment of ", stringify!(ndb_id_prefix_iter))
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).id) as usize - ptr as usize },
+        0usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(ndb_id_prefix_iter),
+            "::",
+            stringify!(id)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).key) as usize - ptr as usize },
+        8usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(ndb_id_prefix_iter),
+            "::",
+            stringify!(key)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).prefix) as usize - ptr as usize },
+        16usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(ndb_id_prefix_iter),
+            "::",
+            stringify!(prefix)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).nibbles) as usize - ptr as usize },
+        48usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(ndb_id_prefix_iter),
+            "::",
+            stringify!(nibbles)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).at_end) as usize - ptr as usize },
+        52usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(ndb_id_prefix_iter),
+            "::",
+            stringify!(at_end)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).cursor) as usize - ptr as usize },
+        56usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(ndb_id_prefix_iter),
+            "::",
+            stringify!(cursor)
+        )
+    );
+}
+#[repr(C)]
 #[derive(Copy, Clone)]
 pub struct ndb_fce {
     pub evtype: fce_type,
@@ -6608,6 +6693,28 @@ extern "C" {
         txn: *mut ndb_txn,
         id: *const ::std::os::raw::c_uchar,
     ) -> u64;
+}
+extern "C" {
+    pub fn ndb_note_id_prefix_begin(
+        txn: *mut ndb_txn,
+        iter: *mut ndb_id_prefix_iter,
+        prefix: *const ::std::os::raw::c_uchar,
+        nibbles: ::std::os::raw::c_int,
+    ) -> ::std::os::raw::c_int;
+}
+extern "C" {
+    pub fn ndb_profile_pubkey_prefix_begin(
+        txn: *mut ndb_txn,
+        iter: *mut ndb_id_prefix_iter,
+        prefix: *const ::std::os::raw::c_uchar,
+        nibbles: ::std::os::raw::c_int,
+    ) -> ::std::os::raw::c_int;
+}
+extern "C" {
+    pub fn ndb_id_prefix_next(iter: *mut ndb_id_prefix_iter) -> ::std::os::raw::c_int;
+}
+extern "C" {
+    pub fn ndb_id_prefix_end(iter: *mut ndb_id_prefix_iter);
 }
 extern "C" {
     pub fn ndb_get_note_by_id(
